@@ -7,7 +7,8 @@
     Permissions-Policy = "microphone=(self), camera=(), geolocation=()"
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
-    X-Frame-Options = "SAMEORIGIN"
+    # Let Do You Even Practice? show the tuner/drone inside its practice panel (replaces X-Frame-Options: SAMEORIGIN)
+    Content-Security-Policy = "frame-ancestors 'self' https://doyouevenpractice.com https://www.doyouevenpractice.com"
 
 [[headers]]
   for = "/*.png"
