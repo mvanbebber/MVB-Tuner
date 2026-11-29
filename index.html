@@ -428,7 +428,7 @@ main>.panel:last-child{border-top:1px solid var(--line);border-top-left-radius:0
 <footer class="site-foot">
   <p>Built by <strong>Michael Van Bebber</strong>, trumpeter, pianist, singer and educator in Seattle. Also by MVB: <a href="https://vibratotrainer.com" rel="noopener">Vibrato Trainer</a>.</p>
   <p class="fine">Instrument wavetables and room impulse responses: <a href="https://github.com/GoogleChromeLabs/web-audio-samples" rel="noopener">Google Chrome Labs web-audio-samples</a> (Apache 2.0).</p>
-  <p class="fine">Version 76 · © 2026 Michael Van Bebber. All rights reserved.</p>
+  <p class="fine">Version 77 · © 2026 Michael Van Bebber. All rights reserved.</p>
 </footer>
 </div>
 <script>
@@ -900,7 +900,16 @@ $('tModeBtn').onclick=e=>{const sp=e.target.closest('[data-m]');if(!sp)return;S.
 $('tModeBtn').onkeydown=e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!d)return;e.preventDefault();
   S.tmode=TMODES[Math.min(2,Math.max(0,TMODES.indexOf(S.tmode)+d))];renderTMode();save();$('tModeBtn').querySelector('.on').focus();};
 $('modeBtn').onclick=()=>{S.mode=S.mode==='pure'?'equal':'pure';update();};
-$('playBtn').onclick=()=>{ensureCtx();S.playing=!S.playing;update();};
+$('playBtn').onclick=()=>{ensureCtx();S.playing=!S.playing;dyepPaused=false;update();};
+// Do You Even Practice? shows this app in its panel: it pauses the drone during its piano steps and resumes it after
+// (only a drone it paused itself, never one you stopped).
+let dyepPaused=false;
+addEventListener('message',e=>{
+  if(!/^https:\/\/(www\.)?doyouevenpractice\.com$|^http:\/\/localhost(:\d+)?$/.test(e.origin))return;
+  const c=e.data&&e.data.dyep;
+  if(c==='pause'&&S.playing){S.playing=false;dyepPaused=true;update();}
+  else if(c==='resume'&&dyepPaused){dyepPaused=false;ensureCtx();S.playing=true;update();}
+});
 $('clearBtn').onclick=()=>{S.notes.clear();MIDI.held.clear();MIDI.susHeld.clear();MIDI.vel.clear();MIDI.fast.clear();update();};
 $('room').value=S.room;$('room').onchange=e=>{setRoom(e.target.value);save();};
 $('timbre').value=S.timbre;$('timbre').onchange=e=>{S.timbre=e.target.value;update();};
